@@ -1,0 +1,42 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-night: #07111c;
+  --color-panel: #102033;
+  --color-panel-2: #17304a;
+  --color-ink: #e7eef6;
+  --color-mist: #8ea4ba;
+  --color-line: #2a4664;
+  --color-tide: #14365f;
+  --color-cobalt: #1d4d86;
+  --color-gold: #e3b341;
+  --color-ember: #e15b3c;
+  --color-cyan: #3ec6d6;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --radius: 0.85rem;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    background: var(--color-night);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

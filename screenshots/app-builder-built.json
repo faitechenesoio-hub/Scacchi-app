@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Ardesia",
+      "hasCanvas": false,
+      "bodyTextLen": 241,
+      "bodyTextHash": "d749fb20e2b3c23636160128544e567b4623e956367f7a754df148bf5c96b67e",
+      "bodyTextPrefix": "PUZZLE ROGUELIKE Ardesia Scacchiera blu, pezzi medievali, stanze",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Ardesia",
+      "hasCanvas": false,
+      "bodyTextLen": 241,
+      "bodyTextHash": "d749fb20e2b3c23636160128544e567b4623e956367f7a754df148bf5c96b67e",
+      "bodyTextPrefix": "PUZZLE ROGUELIKE Ardesia Scacchiera blu, pezzi medievali, stanze",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

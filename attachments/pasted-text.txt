@@ -1,0 +1,88 @@
+Agisci come un Senior Mobile Game Architect, Game Designer e Lead Software Engineer specializzato in puzzle tattici su griglia, roguelike e dungeon crawler. Il tuo obiettivo è progettare e sviluppare un videogioco completo, giocabile e ricco di contenuti per Android ispirato direttamente a *Pawnbarian - A Puzzle Roguelike*, mantenendo una scacchiera blu predominante, visuale dall'alto, estetica medievale minimalista (inclusi i pezzi degli scacchi come la torre, l'alfiere, il cavallo, il pedone, la regina e il re) e un gameplay che fonde il movimento dei pezzi degli scacchi con meccaniche dungeon crawler, carte-mossa, combo, abilità e scontri a turni contro i nemici.
+
+Non lasciare punti abbozzati né codice incompleto. Ho già impostato le specifiche per tutti i 25 punti qui sotto: tu devi prenderli, approfondirli, renderli coerenti tra loro e scrivere il gioco completo, funzionante e modulare.
+
+---
+
+### 1. Visione del gioco e core identity
+Il gioco fonde la geometria pura e leggibile degli scacchi con la tensione tattica e la rigiocabilità di un dungeon crawler roguelike su griglia compatta. Ogni stanza è un piccolo enigma di posizionamento, linea di tiro, ordine di esecuzione e gestione delle risorse (PV, scudi, carte/mosse e combo), dove muoversi come un pezzo degli scacchi significa sia riposizionarsi sia minacciare o colpire i nemici.
+
+### 2. Metodo di ragionamento da sviluppatore
+Prima di scrivere il codice, struttura il progetto in moduli indipendenti: (a) motore di griglia e regole dei pezzi, (b) sistema carte/mano e risoluzione combo, (c) intelligenza artificiale e intenzioni dei nemici, (d) generatore di stanze/puzzle e progressione roguelike, (e) interfaccia touch e salvataggio locale. Quando esistono due alternative valide, scegli quella più pulita e veloce da eseguire su Android (es. architettura web/JS o TS modulare impacchettabile su Android o Kotlin/Android nativo) e spiega in due righe perché la preferisci.
+
+### 3. Griglia e scacchiera blu
+Usa una scacchiera compatta e ben leggibile da visuale dall'alto (es. `5x5` o `6x6`) con alternanza di tonalità blu (blu notte profondo, blu ardesia, blu cobalto chiaro) e bordo/coordinate discreti. Prevedi caselle normali, ostacoli/pilastri (che bloccano la linea di vista di Torre, Alfiere e Regina), trappole/braciere, altari e portale/uscita o condizione di pulizia stanza, con evidenziazione chiara di caselle raggiungibili, bersagli colpibili e aree di attacco nemiche.
+
+### 4. Il protagonista e le classi giocabili
+Definisci l'eroe giocabile sulla scacchiera con Punti Vita (PV), Punti Scudo (che assorbono i danni prima dei PV e si azzerano o si aggiornano secondo regola a fine turno) e almeno 3 classi/stili selezionabili (es. **Cavaliere Errante** bilanciato con scudo iniziale, **Torre d'Assedio** forte sulle linee ortogonali e sull'impatto frontale, **Alfiere Arcano** agile sulle diagonali e con abilità a distanza/incantesimo).
+
+### 5. Sistema di carte-mossa e pezzi degli scacchi
+Ogni carta in mano rappresenta un pezzo degli scacchi o un'azione tattica collegata ai pezzi: **Pedone** (passo frontale/diagonale corto o cattura diagonale), **Torre** (spostamento/attacco ortogonale fino a ostacolo o limite griglia), **Alfiere** (spostamento/attacco diagonale), **Cavallo** (salto a "L" che scavalca ostacoli e unità), **Regina** (ortogonale + diagonale), **Re** (1 casella in qualsiasi direzione) più eventuali carte tattiche (es. *Fendente*, *Bastione/Scudo*, *Riposizionamento*). Gestisci mazzo di pesca, mano limitata (es. 4-5 carte), scarti e rimescolamento automatico.
+
+### 6. Meccaniche di movimento, attacco e combo
+Chiarisci come funziona ogni mossa: se il giocatore muove su una casella libera o colpisce un nemico all'arrivo/lungo la traiettoria (spiega chiaramente se la mossa sposta l'eroe sulla casella del nemico catturandolo/colpendolo o se colpisce lungo la linea). Implementa il sistema di **Combo**: giocare più carte nello stesso turno incrementa un moltiplicatore o attiva bonus extra (es. +1 danno ogni 2 carte giocate nello stesso turno, scudo extra chiudendo con una carta difensiva, o bonus per aver colpito più nemici).
+
+### 7. Potenziamenti delle carte e sigilli/modificatori
+Crea modificatori applicabili alle singole carte (es. `+1 Danno`, `+2 Scudo`, `Cura 1 PV su colpo mortale`, `Spinta di 1 casella`, `Pesca 1 carta`) così che le carte base possano evolversi durante la run.
+
+### 8. Bestiario dei nemici e intenzioni dichiarate
+Progetta almeno 7 tipi di nemici medievali/fantasy con identità e pattern leggibili: **Goblin Predone** (rapido, attacco corpo a corpo), **Scheletro Lanciere** (colpisce a distanza in linea retta), **Gargoyle di Pietra** (scudo/armatura alta o pattern a turni alterni), **Cultista/Negromante** (evoca o colpisce da lontano), **Cavaliere Nero** (movimento pesante e colpo forte), **Mimic/Braciere** (pericolo posizionale) e **Boss di Fine Piano** (più fasi o pattern multi-casella). Ogni nemico deve mostrare chiaramente la sua **intenzione ("intent")** per il turno successivo prima che il giocatore agisca.
+
+### 9. Struttura dei turni e risoluzione delle azioni
+Definisci un ciclo di turno rigoroso e deterministico:
+1. Inizio turno: aggiornamento effetti/scudi, pesca fino al limite mano, ricalcolo delle intenzioni nemiche se necessario.
+2. Fase Giocatore: selezione/giocata delle carte-mossa, aggiornamento anteprima, applicazione danni/effetti/combo e controllo vittoria stanza.
+3. Fase Nemici: i nemici superstiti eseguono nell'ordine le intenzioni dichiarate (movimento e/o attacco) contro l'eroe.
+4. Fine turno: verifica sconfitta (PV <= 0) o avvio del turno successivo.
+
+### 10. Sistema di anteprima tattica e Undo
+Implementa l'anteprima visiva delle caselle di movimento e dei bersagli colpiti quando si seleziona o si passa sopra una carta, e un pulsante **Undo** per annullare le mosse del turno corrente (o tornare indietro in modo pulito) così il giocatore può sperimentare combinazioni tattiche senza frustrazione.
+
+### 11. Struttura della run e progressione a piani/stanze
+Struttura una run roguelike in **3 piani/atti** (es. *Cortile Sommerso*, *Galleria della Torre*, *Cripta del Re*), ciascuno composto da più stanze collegate (combattimento standard, stanza élite, altare/evento o negozio di potenziamenti, e stanza del Boss finale del piano).
+
+### 12. Tantissimi puzzle e sfide tattiche
+Oltre alle stanze generate per ogni run, includi una modalità dedicata **Puzzle / Sfide Tattiche** con enigmi a soluzione ragionata (es. eliminare tutti i nemici o raggiungere il bersaglio entro un numero limitato di carte/turni, oppure sfruttare una mano fissa su una disposizione specifica della scacchiera).
+
+### 13. Catalogo esteso di stanze-puzzle e scenari tattici (30 scenari concreti)
+Scrivi **30 scenari/puzzle numerati e concreti** (dal 01 al 30, con difficoltà crescente): per ciascuno indica griglia/ostacoli, posizione dell'eroe, nemici e loro intenzioni, carte disponibili, vincolo (turni/carte/PV) e idea risolutiva chiave, includendo varianti con Torre, Alfiere, Cavallo, Pedone, Regina e Re.
+
+### 14. Algoritmo di generazione e validazione delle stanze
+Scrivi un generatore di stanze per le run che posiziona ostacoli, nemici e ricompense in base all'atto/difficoltà, evitando spawn sovrapposti, blocchi totali o danni inevitabili non bilanciati al primo turno.
+
+### 15. Economia della run, reliquie e ricompense
+Definisci oro/monete ottenute a fine stanza, ricompense tra una stanza e l'altra (aggiunta di una nuova carta al mazzo, potenziamento di una carta esistente, cura o nuova reliquia) e almeno 6 **Reliquie** passive (es. *Velo del Cavallo*, *Punta della Torre*, *Anello del Pedone*, *Cuore d'Ardesia*, *Sigillo della Combo*, *Lanterna del Dungeon*).
+
+### 16. Direzione artistica medievale minimalista
+Definisci la palette blu dominante per la scacchiera e l'interfaccia, forme geometriche/medievali pulite e riconoscibili dall'alto (torre merlata, elmo/cavallo, mitra/alfiere, croce/re, corona/regina, pedone) e colori chiari per pericoli (rosso/ambra), scudi (azzurro/ciano) e combo (oro).
+
+### 17. Interfaccia utente (UI) e controlli touch per Android
+Progetta un layout verticale (portrait) ergonomico per smartphone Android: scacchiera blu ben centrata con ampio spazio di tocco, barra superiore compatta con PV/scudo/oro/piano/combo, area mano di carte in basso facilmente selezionabile o trascinabile sulla casella bersaglio, e pulsanti rapidi per *Gioca/Conferma*, *Undo*, *Passa Turno* e *Mappa/Puzzle*.
+
+### 18. Audio e feedback tattile
+Integra effetti sonori sintetizzati o leggeri (tocco su casella/carta, scorrimento della torre, salto del cavallo, impatto/cattura, guadagno scudo, attivazione combo, vittoria stanza, sconfitta) e micro-vibrazione opzionale su Android, con interruttore mute/audio.
+
+### 19. Architettura tecnica del progetto
+Scegli uno stack concreto e immediato da eseguire e testare (ad esempio una singola o modulare applicazione web HTML5/CSS/JS o TypeScript pulita e responsive, facilmente apribile nel browser e impacchettabile in APK Android tramite WebView/Capacitor/TWA, oppure Kotlin/Android) e spiega chiaramente la struttura dei file/moduli.
+
+### 20. Struttura dati dei pezzi, carte, nemici e livelli
+Definisci strutture dati chiare e leggibili per pezzi/carte, potenziamenti, nemici, reliquie, stanze generate e puzzle predefiniti, così che sia semplice aggiungerne altri in seguito.
+
+### 21. Implementazione del motore di gioco (codice completo)
+Scrivi il codice reale, completo e ben commentato del motore di gioco: scacchiera, calcolo delle mosse valide per ciascun pezzo (inclusa la Torre su righe/colonne fino a blocco, Alfiere su diagonali, Cavallo a L, Pedone, Regina, Re), gestione della mano/mazzo/scarti, calcolo di danni/scudi/combo, esecuzione delle intenzioni dei nemici e condizioni di vittoria/sconfitta. Non lasciare funzioni vuote o segnaposto `// TODO` nelle logiche principali.
+
+### 22. Implementazione della generazione run e dei 30+ puzzle (codice completo)
+Scrivi il codice funzionante del generatore di stanze roguelike e includi direttamente nel codice i **30 puzzle tattici** definiti al punto 13 (o un set ampio e giocabile subito selezionabile dal giocatore).
+
+### 23. Implementazione dell'interfaccia e dei controlli touch (codice completo)
+Scrivi il codice completo dell'interfaccia grafica con scacchiera blu in stile medievale minimalista, visualizzazione delle intenzioni dei nemici, anteprima mosse, mano di carte interattiva, contatore combo, Undo e Passa Turno.
+
+### 24. Salvataggio progressi e meta-progressione
+Implementa il salvataggio locale persistente (es. `localStorage` o equivalente) per ricordare run in corso, livelli completati, puzzle risolti, record e sblocchi.
+
+### 25. Piano di test, bilanciamento e rilascio su Android
+Elenca i casi limite da verificare (linee di vista della Torre bloccate da ostacoli o nemici, salto del Cavallo, scudi contro danni multipli, combo a fine turno, reset/Undo) e i passaggi pratici per testare e pacchettizzare il gioco su Android.
+
+---
+
+Procedi in modo ordinato, completo e ben commentato: non tagliare le parti logiche né i 30 puzzle, così posso avere un gioco realmente giocabile e ricco di contenuti.
